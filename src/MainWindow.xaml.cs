@@ -211,9 +211,12 @@ namespace SoundMixerWidget
 
         public void ToggleWindowVisibility()
         {
-            if (IsVisible && Visibility == Visibility.Visible)
+            if (IsVisible && Visibility == Visibility.Visible && WindowState != WindowState.Minimized)
             {
-                HideToTray();
+                if (_settings.ShowInTaskbar)
+                    WindowState = WindowState.Minimized;
+                else
+                    HideToTray();
             }
             else
             {
@@ -289,9 +292,30 @@ namespace SoundMixerWidget
             SetSettingsView(!_isSettingsOpen);
         }
 
-        private void BtnHideToTray_Click(object sender, RoutedEventArgs e)
+        private void BtnMinimize_Click(object sender, RoutedEventArgs e)
         {
-            HideToTray();
+            if (_settings.ShowInTaskbar)
+            {
+                WindowState = WindowState.Minimized;
+            }
+            else
+            {
+                HideToTray();
+            }
+        }
+
+        private void Window_StateChanged(object? sender, EventArgs e)
+        {
+            if (!_isInitialized) return;
+            if (WindowState == WindowState.Minimized)
+            {
+                _service.SetUiExpanded(false);
+            }
+            else if (IsVisible)
+            {
+                _service.SetUiExpanded(true);
+                ApplyWindowLayering();
+            }
         }
 
         private void BtnExit_Click(object sender, RoutedEventArgs e)

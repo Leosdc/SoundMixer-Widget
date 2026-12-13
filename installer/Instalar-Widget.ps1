@@ -81,12 +81,14 @@ Write-Host " [OK] Arquivos instalados com sucesso!" -ForegroundColor Green
 
 # Criar atalhos
 $wsh = New-Object -ComObject WScript.Shell
+$iconPath = Join-Path $installDir "icon.ico"
 
 $desktopLnk = Join-Path ([Environment]::GetFolderPath("Desktop")) "SoundMixer Widget.lnk"
 $scDesktop = $wsh.CreateShortcut($desktopLnk)
 $scDesktop.TargetPath = $installedExe
 $scDesktop.WorkingDirectory = $installDir
 $scDesktop.Description = "Widget nativo de Mixer de Volume para Windows 11"
+if (Test-Path $iconPath) { $scDesktop.IconLocation = "$iconPath,0" }
 $scDesktop.Save()
 
 $startLnk = Join-Path (Join-Path ([Environment]::GetFolderPath("StartMenu")) "Programs") "SoundMixer Widget.lnk"
@@ -94,6 +96,7 @@ $scStart = $wsh.CreateShortcut($startLnk)
 $scStart.TargetPath = $installedExe
 $scStart.WorkingDirectory = $installDir
 $scStart.Description = "Widget nativo de Mixer de Volume para Windows 11"
+if (Test-Path $iconPath) { $scStart.IconLocation = "$iconPath,0" }
 $scStart.Save()
 Write-Host " [OK] Atalhos criados (Area de Trabalho e Menu Iniciar)." -ForegroundColor Green
 

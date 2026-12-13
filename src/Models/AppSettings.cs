@@ -18,7 +18,8 @@ namespace SoundMixerWidget.Models
         public bool AutoStart { get; set; } = false;
         public string ThemeMode { get; set; } = "System"; // "System", "Dark", "Light"
 
-        public bool ShowInTaskbar { get; set; } = false;
+        public int SettingsVersion { get; set; } = 2;
+        public bool ShowInTaskbar { get; set; } = true;
         public bool ShowSystemSounds { get; set; } = true;
         public bool HideInactiveApps { get; set; } = false;
         public bool ShowPeakMeters { get; set; } = true;
@@ -47,6 +48,12 @@ namespace SoundMixerWidget.Models
                     var settings = JsonSerializer.Deserialize<AppSettings>(json);
                     if (settings != null)
                     {
+                        if (settings.SettingsVersion < 2)
+                        {
+                            settings.ShowInTaskbar = true;
+                            settings.SettingsVersion = 2;
+                            settings.Save();
+                        }
                         settings.SyncAutoStartWithRegistry();
                         return settings;
                     }
