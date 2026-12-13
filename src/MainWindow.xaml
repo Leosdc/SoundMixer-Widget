@@ -1,0 +1,508 @@
+<Window x:Class="SoundMixerWidget.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SoundMixer Widget"
+        Width="386"
+        MaxHeight="660"
+        SizeToContent="Height"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        FontFamily="Segoe UI Variable Text, Segoe UI, Arial"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.ClearTypeHint="Enabled"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        Loaded="Window_Loaded"
+        Closing="Window_Closing"
+        LocationChanged="Window_LocationChanged">
+
+    <Border x:Name="MainFrame" Margin="10" CornerRadius="12">
+        <Border.Effect>
+            <DropShadowEffect Color="#000000" BlurRadius="22" ShadowDepth="6" Opacity="0.50"/>
+        </Border.Effect>
+
+        <Border CornerRadius="12"
+                Background="{DynamicResource Win11SurfaceBg}"
+                BorderBrush="{DynamicResource Win11SurfaceBorder}"
+                BorderThickness="1">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/> <!-- Title Bar -->
+                    <RowDefinition Height="*"/>    <!-- Content (Mixer or Settings) -->
+                    <RowDefinition Height="Auto"/> <!-- Footer -->
+                </Grid.RowDefinitions>
+
+                <!-- 1. Draggable Windows 11 Title Bar -->
+                <Border Grid.Row="0"
+                        Background="{DynamicResource Win11HeaderBg}"
+                        BorderBrush="{DynamicResource Win11Divider}"
+                        BorderThickness="0,0,0,1"
+                        CornerRadius="12,12,0,0"
+                        Padding="14,9,10,9"
+                        MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="26" Height="26"
+                                    CornerRadius="6"
+                                    Background="{DynamicResource Win11AccentTint}"
+                                    BorderBrush="{DynamicResource Win11Accent}"
+                                    BorderThickness="1"
+                                    Margin="0,0,10,0">
+                                <TextBlock Text="&#xE9E9;"
+                                           FontFamily="{StaticResource FluentIconsFont}"
+                                           Foreground="{DynamicResource Win11Accent}"
+                                           FontSize="13"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="TxtHeaderTitle"
+                                           Text="Mixer de Volume"
+                                           Foreground="{DynamicResource Win11TextPrimary}"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"/>
+                                <TextBlock x:Name="TxtHeaderSubtitle"
+                                           Text="Windows 11 Audio Control"
+                                           Foreground="{DynamicResource Win11TextMuted}"
+                                           FontSize="10.5"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="BtnToggleSettings"
+                                    Style="{StaticResource Win11IconButton}"
+                                    Width="28" Height="28"
+                                    ToolTip="Configurações"
+                                    Click="BtnToggleSettings_Click">
+                                <TextBlock x:Name="TxtSettingsBtnGlyph"
+                                           Text="&#xE713;"
+                                           FontFamily="{StaticResource FluentIconsFont}"
+                                           FontSize="13"/>
+                            </Button>
+                            <Button Style="{StaticResource Win11IconButton}"
+                                    Width="28" Height="28"
+                                    ToolTip="Ocultar na bandeja"
+                                    Click="BtnHideToTray_Click">
+                                <TextBlock Text="&#xE921;"
+                                           FontFamily="{StaticResource FluentIconsFont}"
+                                           FontSize="11"/>
+                            </Button>
+                            <Button Style="{StaticResource Win11IconButton}"
+                                    Width="28" Height="28"
+                                    ToolTip="Fechar Widget"
+                                    Click="BtnExit_Click">
+                                <TextBlock Text="&#xE711;"
+                                           FontFamily="{StaticResource FluentIconsFont}"
+                                           FontSize="11"/>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 2A. Mixer View -->
+                <Grid x:Name="MixerViewPanel" Grid.Row="1" Margin="14,12,14,10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Output Device Selector -->
+                    <ComboBox x:Name="CmbOutputDevice"
+                              Grid.Row="0"
+                              Style="{StaticResource Win11ComboBox}"
+                              Margin="0,0,0,10"
+                              SelectionChanged="CmbOutputDevice_SelectionChanged"
+                              DropDownOpened="CmbOutputDevice_DropDownOpened">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding DeviceIconGlyph}"
+                                               FontFamily="{StaticResource FluentIconsFont}"
+                                               FontSize="13"
+                                               Foreground="{DynamicResource Win11TextSecondary}"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,8,0"/>
+                                    <TextBlock Text="{Binding FriendlyName}"
+                                               Foreground="{DynamicResource Win11TextPrimary}"
+                                               FontSize="12"
+                                               TextTrimming="CharacterEllipsis"
+                                               MaxWidth="280"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <!-- Master Volume Card -->
+                    <Border Grid.Row="1"
+                            Padding="10,8"
+                            Margin="0,0,0,12"
+                            CornerRadius="8"
+                            Background="{DynamicResource Win11CardBg}"
+                            BorderBrush="{DynamicResource Win11CardBorder}"
+                            BorderThickness="1"
+                            PreviewMouseWheel="MasterVolume_PreviewMouseWheel">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="38"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Button Grid.Column="0"
+                                        Style="{StaticResource Win11IconButton}"
+                                        Width="32" Height="32"
+                                        Margin="0,0,8,0"
+                                        ToolTip="{Binding MasterMuteTooltip}"
+                                        Click="BtnMasterMute_Click">
+                                    <TextBlock Text="{Binding MasterVolumeGlyph}"
+                                               FontFamily="{StaticResource FluentIconsFont}"
+                                               FontSize="16"/>
+                                </Button>
+
+                                <Slider x:Name="SliderMaster"
+                                        Grid.Column="1"
+                                        Style="{StaticResource Win11VolumeSlider}"
+                                        Value="{Binding MasterVolume, Mode=OneWay}"
+                                        ValueChanged="SliderMaster_ValueChanged"/>
+
+                                <TextBlock Grid.Column="2"
+                                           Text="{Binding MasterVolumeText}"
+                                           Foreground="{DynamicResource Win11TextPrimary}"
+                                           FontSize="12.5"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Right"
+                                           VerticalAlignment="Center"/>
+                            </Grid>
+
+                            <ProgressBar Grid.Row="1"
+                                         Minimum="0" Maximum="1"
+                                         Value="{Binding MasterPeak, Mode=OneWay}"
+                                         Height="2"
+                                         Margin="40,3,38,0"
+                                         BorderThickness="0"
+                                         Background="Transparent"
+                                         Foreground="{DynamicResource Win11PeakBg}"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Apps Header -->
+                    <TextBlock Grid.Row="2"
+                               Text="Aplicativos"
+                               Foreground="{DynamicResource Win11TextMuted}"
+                               FontSize="11.5"
+                               FontWeight="SemiBold"
+                               Margin="2,0,0,8"/>
+
+                    <!-- Apps List -->
+                    <ScrollViewer Grid.Row="3"
+                                  MaxHeight="340"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl x:Name="SessionsList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource Win11CardBg}"
+                                            BorderBrush="{DynamicResource Win11CardBorder}"
+                                            BorderThickness="1"
+                                            CornerRadius="8"
+                                            Padding="10,7"
+                                            Margin="0,0,0,6"
+                                            Opacity="{Binding CardOpacity}"
+                                            PreviewMouseWheel="AppSession_PreviewMouseWheel"
+                                            Tag="{Binding SessionId}">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+
+                                            <Grid Grid.Row="0" Margin="2,0,2,3">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="36"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <Grid Grid.Column="0" Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                    <Image Source="{Binding AppIcon}"
+                                                           Width="18" Height="18"
+                                                           RenderOptions.BitmapScalingMode="HighQuality">
+                                                        <Image.Style>
+                                                            <Style TargetType="Image">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding HasAppIcon}" Value="False">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Image.Style>
+                                                    </Image>
+                                                    <TextBlock Text="&#xE7F5;"
+                                                               FontFamily="{StaticResource FluentIconsFont}"
+                                                               FontSize="14"
+                                                               Foreground="{DynamicResource Win11TextSecondary}"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding HasAppIcon}" Value="False">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Grid>
+
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding DisplayName}"
+                                                           Foreground="{DynamicResource Win11TextPrimary}"
+                                                           FontSize="12"
+                                                           FontWeight="Medium"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           VerticalAlignment="Center"/>
+
+                                                <TextBlock Grid.Column="2"
+                                                           Text="{Binding VolumePercentText}"
+                                                           Foreground="{DynamicResource Win11TextSecondary}"
+                                                           FontSize="11.5"
+                                                           HorizontalAlignment="Right"
+                                                           VerticalAlignment="Center"/>
+                                            </Grid>
+
+                                            <Grid Grid.Row="1">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <Button Grid.Column="0"
+                                                        Style="{StaticResource Win11IconButton}"
+                                                        Width="28" Height="28"
+                                                        Margin="0,0,6,0"
+                                                        ToolTip="{Binding MuteTooltip}"
+                                                        Tag="{Binding SessionId}"
+                                                        Click="BtnSessionMute_Click">
+                                                    <TextBlock Text="{Binding VolumeGlyph}"
+                                                               FontFamily="{StaticResource FluentIconsFont}"
+                                                               FontSize="14"/>
+                                                </Button>
+
+                                                <Slider Grid.Column="1"
+                                                        Style="{StaticResource Win11VolumeSlider}"
+                                                        Value="{Binding VolumePercent, Mode=OneWay}"
+                                                        Tag="{Binding SessionId}"
+                                                        ValueChanged="SliderSession_ValueChanged"/>
+                                            </Grid>
+
+                                            <ProgressBar Grid.Row="2"
+                                                         Minimum="0" Maximum="1"
+                                                         Value="{Binding PeakLevel, Mode=OneWay}"
+                                                         Height="2"
+                                                         Margin="34,2,2,0"
+                                                         BorderThickness="0"
+                                                         Background="Transparent"
+                                                         Foreground="{DynamicResource Win11PeakBg}"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+
+                <!-- 2B. Settings View (Hidden by default) -->
+                <ScrollViewer x:Name="SettingsViewPanel"
+                              Grid.Row="1"
+                              Visibility="Collapsed"
+                              MaxHeight="470"
+                              VerticalScrollBarVisibility="Auto"
+                              Margin="14,12,14,10">
+                    <StackPanel>
+                        <!-- Theme Mode -->
+                        <Border Background="{DynamicResource Win11CardBg}"
+                                BorderBrush="{DynamicResource Win11CardBorder}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="12,10"
+                                Margin="0,0,0,8">
+                            <StackPanel>
+                                <TextBlock Text="Tema do Windows"
+                                           Foreground="{DynamicResource Win11TextPrimary}"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Margin="0,0,0,8"/>
+                                <UniformGrid Columns="3">
+                                    <RadioButton x:Name="RadioThemeSystem"
+                                                 GroupName="ThemeMode"
+                                                 Content="Sistema"
+                                                 Style="{StaticResource Win11SegmentRadio}"
+                                                 Margin="0,0,3,0"
+                                                 Checked="ThemeMode_Changed"/>
+                                    <RadioButton x:Name="RadioThemeDark"
+                                                 GroupName="ThemeMode"
+                                                 Content="Escuro"
+                                                 Style="{StaticResource Win11SegmentRadio}"
+                                                 Margin="3,0,3,0"
+                                                 Checked="ThemeMode_Changed"/>
+                                    <RadioButton x:Name="RadioThemeLight"
+                                                 GroupName="ThemeMode"
+                                                 Content="Claro"
+                                                 Style="{StaticResource Win11SegmentRadio}"
+                                                 Margin="3,0,0,0"
+                                                 Checked="ThemeMode_Changed"/>
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Behavior Switches -->
+                        <Border Background="{DynamicResource Win11CardBg}"
+                                BorderBrush="{DynamicResource Win11CardBorder}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="12,10"
+                                Margin="0,0,0,8">
+                            <StackPanel>
+                                <CheckBox x:Name="ChkAutoStart"
+                                          Content="Iniciar com o Windows"
+                                          Style="{StaticResource Win11ToggleSwitch}"
+                                          Margin="0,0,0,10"
+                                          Click="ChkAutoStart_Click"/>
+                                <CheckBox x:Name="ChkShowInTaskbar"
+                                          Content="Exibir janela na barra de tarefas"
+                                          Style="{StaticResource Win11ToggleSwitch}"
+                                          Margin="0,0,0,10"
+                                          Click="ChkSetting_Click"/>
+                                <CheckBox x:Name="ChkShowSystemSounds"
+                                          Content="Mostrar Sons do Sistema"
+                                          Style="{StaticResource Win11ToggleSwitch}"
+                                          Margin="0,0,0,10"
+                                          Click="ChkSetting_Click"/>
+                                <CheckBox x:Name="ChkHideInactiveApps"
+                                          Content="Ocultar aplicativos inativos"
+                                          Style="{StaticResource Win11ToggleSwitch}"
+                                          Margin="0,0,0,10"
+                                          Click="ChkSetting_Click"/>
+                                <CheckBox x:Name="ChkShowPeakMeters"
+                                          Content="Medidor de áudio em tempo real"
+                                          Style="{StaticResource Win11ToggleSwitch}"
+                                          Click="ChkSetting_Click"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Floating Window Options -->
+                        <Border Background="{DynamicResource Win11CardBg}"
+                                BorderBrush="{DynamicResource Win11CardBorder}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="12,10">
+                            <StackPanel>
+                                <TextBlock Text="Janela Flutuante"
+                                           Foreground="{DynamicResource Win11TextPrimary}"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Margin="0,0,0,8"/>
+                                <CheckBox x:Name="ChkAlwaysOnTop"
+                                          Content="Sempre no topo"
+                                          Style="{StaticResource Win11ToggleSwitch}"
+                                          Margin="0,0,0,10"
+                                          Click="ChkLayering_Click"/>
+                                <CheckBox x:Name="ChkPinToDesktop"
+                                          Content="Fixar na área de trabalho"
+                                          Style="{StaticResource Win11ToggleSwitch}"
+                                          Margin="0,0,0,10"
+                                          Click="ChkLayering_Click"/>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="36"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="Opacidade"
+                                               Foreground="{DynamicResource Win11TextSecondary}"
+                                               FontSize="12"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,10,0"/>
+                                    <Slider x:Name="SliderOpacity"
+                                            Grid.Column="1"
+                                            Style="{StaticResource Win11VolumeSlider}"
+                                            Minimum="50"
+                                            Maximum="100"
+                                            Value="98"
+                                            ValueChanged="SliderOpacity_ValueChanged"/>
+                                    <TextBlock x:Name="TxtOpacityValue"
+                                               Grid.Column="2"
+                                               Text="98%"
+                                               Foreground="{DynamicResource Win11TextSecondary}"
+                                               FontSize="11.5"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 3. Footer -->
+                <Border Grid.Row="2"
+                        Background="{DynamicResource Win11HeaderBg}"
+                        BorderBrush="{DynamicResource Win11Divider}"
+                        BorderThickness="0,1,0,0"
+                        CornerRadius="0,0,12,12"
+                        Padding="12,7">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Button Grid.Column="0"
+                                Style="{StaticResource Win11SubtleButton}"
+                                HorizontalAlignment="Left"
+                                Click="BtnWindowsSoundSettings_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE7F5;"
+                                           FontFamily="{StaticResource FluentIconsFont}"
+                                           FontSize="12"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,6,0"/>
+                                <TextBlock Text="Mais configurações de volume" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <TextBlock Grid.Column="1"
+                                   Text="v1.0.0"
+                                   Foreground="{DynamicResource Win11TextMuted}"
+                                   FontSize="10.5"
+                                   VerticalAlignment="Center"
+                                   Margin="8,0,2,0"/>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Border>
+</Window>

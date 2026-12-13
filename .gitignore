@@ -1,0 +1,18 @@
+# .NET / WPF build artifacts
+src/bin/
+src/obj/
+build/
+*.user
+*.suo
+.vs/
+
+# Secrets & local session
+.session.json
+.env
+.env.*
+!.env.example
+
+# SDD governance artifacts (kept local on public repositories)
+specs/
+specs/checkpoints/
+docs/REGISTRY.json
