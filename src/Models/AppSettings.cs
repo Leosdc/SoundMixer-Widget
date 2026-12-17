@@ -12,13 +12,14 @@ namespace SoundMixerWidget.Models
 
         public double WindowLeft { get; set; } = double.NaN;
         public double WindowTop { get; set; } = double.NaN;
-        public bool AlwaysOnTop { get; set; } = true;
+        public bool AlwaysOnTop { get; set; } = false;
         public bool PinToDesktop { get; set; } = false;
         public double Opacity { get; set; } = 0.98;
         public bool AutoStart { get; set; } = false;
         public string ThemeMode { get; set; } = "System"; // "System", "Dark", "Light"
+        public string BackdropMode { get; set; } = "Acrylic"; // "Acrylic", "Mica", "Solid"
 
-        public int SettingsVersion { get; set; } = 2;
+        public int SettingsVersion { get; set; } = 3;
         public bool ShowInTaskbar { get; set; } = true;
         public bool ShowSystemSounds { get; set; } = true;
         public bool HideInactiveApps { get; set; } = false;
@@ -52,6 +53,12 @@ namespace SoundMixerWidget.Models
                         {
                             settings.ShowInTaskbar = true;
                             settings.SettingsVersion = 2;
+                            settings.Save();
+                        }
+                        if (settings.SettingsVersion < 3)
+                        {
+                            settings.AlwaysOnTop = false;
+                            settings.SettingsVersion = 3;
                             settings.Save();
                         }
                         settings.SyncAutoStartWithRegistry();

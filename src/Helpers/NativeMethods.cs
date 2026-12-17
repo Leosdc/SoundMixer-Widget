@@ -33,6 +33,80 @@ namespace SoundMixerWidget.Helpers
         public const uint WINEVENT_OUTOFCONTEXT = 0;
         public const uint GA_ROOT = 2;
 
+        // DWM Windows 11 Native Visual Attributes
+        public const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
+        public const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
+        public const int DWMWA_BORDER_COLOR = 34;
+        public const int DWMWA_SYSTEMBACKDROP_TYPE = 38;
+
+        public const int DWMWCP_DEFAULT = 0;
+        public const int DWMWCP_DONOTROUND = 1;
+        public const int DWMWCP_ROUND = 2;
+        public const int DWMWCP_ROUNDSMALL = 3;
+
+        public const int DWMSBT_AUTO = 0;
+        public const int DWMSBT_NONE = 1;
+        public const int DWMSBT_MAINWINDOW = 2;       // Mica
+        public const int DWMSBT_TRANSIENTWINDOW = 3;  // Acrylic (Quick Settings / Volume Mixer)
+        public const int DWMSBT_TABBEDWINDOW = 4;     // Mica Alt
+
+        [StructLayout(LayoutKind.Sequential)]
+        public struct MARGINS
+        {
+            public int LeftWidth;
+            public int RightWidth;
+            public int TopHeight;
+            public int BottomHeight;
+        }
+
+        [DllImport("dwmapi.dll")]
+        public static extern int DwmExtendFrameIntoClientArea(IntPtr hWnd, ref MARGINS pMarInset);
+
+        [DllImport("dwmapi.dll")]
+        public static extern int DwmSetWindowAttribute(IntPtr hwnd, int dwAttribute, ref int pvAttribute, int cbAttribute);
+
+        /// <summary>
+        /// Applies native Windows 11 DWM backdrop (Acrylic/Mica), rounded corners (8px),
+        /// immersive dark/light mode, and native drop shadow.
+        /// Returns true if DWM system backdrop succeeded.
+        /// </summary>
+        public static bool ApplyWindows11Backdrop(IntPtr hwnd, bool isDark, string backdropMode)
+        {
+            if (hwnd == IntPtr.Zero) return false;
+
+            try
+            {
+                // 1. Extend glass frame into entire client area so DWM renders backdrop behind WPF
+                var margins = new MARGINS { LeftWidth = -1, RightWidth = -1, TopHeight = -1, BottomHeight = -1 };
+                DwmExtendFrameIntoClientArea(hwnd, ref margins);
+
+                // 2. Immersive Dark/Light Mode for DWM backdrop tint & native border
+                int darkValue = isDark ? 1 : 0;
+                DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref darkValue, sizeof(int));
+
+                // 3. Native Windows 11 rounded corners (8px) + hardware-accelerated shadow
+                int cornerPref = DWMWCP_ROUND;
+                DwmSetWindowAttribute(hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, ref cornerPref, sizeof(int));
+
+                // 4. Native Windows 11 System Backdrop (Acrylic = TransientWindow, Mica = MainWindow)
+                int backdropType = backdropMode switch
+                {
+                    "Mica" => DWMSBT_MAINWINDOW,
+                    "MicaAlt" => DWMSBT_TABBEDWINDOW,
+                    "Solid" => DWMSBT_NONE,
+                    _ => DWMSBT_TRANSIENTWINDOW // Default: Acrylic (identical to Win11 Quick Settings / Volume Mixer)
+                };
+
+                int hr = DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, ref backdropType, sizeof(int));
+                return hr == 0 && backdropType != DWMSBT_NONE;
+            }
+            catch (Exception ex)
+            {
+                AppLogger.Log($"ApplyWindows11Backdrop error: {ex.Message}");
+                return false;
+            }
+        }
+
         [StructLayout(LayoutKind.Sequential)]
         public struct POINT
         {
@@ -174,12 +248,12 @@ namespace SoundMixerWidget.Helpers
             if (alwaysOnTop)
             {
                 window.Topmost = true;
-                SetWindowPos(helper.Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
+                SetWindowPos(helper.Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
             }
             else
             {
                 window.Topmost = false;
-                SetWindowPos(helper.Handle, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
+                SetWindowPos(helper.Handle, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
             }
         }
 

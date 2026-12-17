@@ -1,10 +1,13 @@
 using System;
+using System.Collections.Specialized;
 using System.Diagnostics;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 using Microsoft.Win32;
 using SoundMixerWidget.Helpers;
 using SoundMixerWidget.Models;
@@ -39,7 +42,6 @@ namespace SoundMixerWidget
                 _saveLocationTimer.Stop();
                 _settings.Save();
             };
-            new WindowInteropHelper(this).EnsureHandle();
             InitializeWidget();
         }
 
@@ -47,8 +49,16 @@ namespace SoundMixerWidget
         {
             base.OnSourceInitialized(e);
             var source = (HwndSource?)PresentationSource.FromVisual(this);
-            source?.AddHook(WndProc);
+            if (source != null)
+            {
+                if (source.CompositionTarget != null)
+                {
+                    source.CompositionTarget.BackgroundColor = Colors.Transparent;
+                }
+                source.AddHook(WndProc);
+            }
 
+            ApplyTheme(_settings.ThemeMode);
             ApplyWindowTaskbarStyle();
             ApplyWindowLayering();
             _service.SetUiExpanded(true);
@@ -69,6 +79,7 @@ namespace SoundMixerWidget
             {
                 InitializeWidget();
             }
+            ApplyTheme(_settings.ThemeMode);
         }
 
         private void InitializeWidget()
@@ -85,17 +96,19 @@ namespace SoundMixerWidget
                 // Bind Audio Service
                 DataContext = _service;
                 SessionsList.ItemsSource = _service.Sessions;
+                _service.Sessions.CollectionChanged += OnSessionsCollectionChanged;
                 CmbOutputDevice.ItemsSource = _service.Devices;
                 _service.DevicesChanged += SyncSelectedDevice;
                 _service.Configure(_settings.ShowSystemSounds, _settings.HideInactiveApps, _settings.ShowPeakMeters);
-
-                // Apply Windows 11 Theme
-                ApplyTheme(_settings.ThemeMode);
 
                 // Populate Settings UI
                 if (_settings.ThemeMode == "Light") RadioThemeLight.IsChecked = true;
                 else if (_settings.ThemeMode == "Dark") RadioThemeDark.IsChecked = true;
                 else RadioThemeSystem.IsChecked = true;
+
+                if (_settings.BackdropMode == "Mica") RadioBackdropMica.IsChecked = true;
+                else if (_settings.BackdropMode == "Solid") RadioBackdropSolid.IsChecked = true;
+                else RadioBackdropAcrylic.IsChecked = true;
 
                 ChkAutoStart.IsChecked = _settings.AutoStart;
                 ChkShowInTaskbar.IsChecked = _settings.ShowInTaskbar;
@@ -107,10 +120,13 @@ namespace SoundMixerWidget
 
                 int opPct = (int)Math.Round(Math.Clamp(_settings.Opacity, 0.5, 1.0) * 100);
                 SliderOpacity.Value = opPct;
-                MainFrame.Opacity = _settings.Opacity;
                 TxtOpacityValue.Text = $"{opPct}%";
 
                 ShowInTaskbar = _settings.ShowInTaskbar;
+                UpdateQuickPinVisual();
+
+                // Apply Windows 11 Theme + DWM Backdrop
+                ApplyTheme(_settings.ThemeMode);
 
                 // Position window
                 if (!double.IsNaN(_settings.WindowLeft) && !double.IsNaN(_settings.WindowTop))
@@ -151,6 +167,7 @@ namespace SoundMixerWidget
                 // Start Audio Engine
                 _service.Start();
                 SyncSelectedDevice();
+                UpdateEmptySessionsState();
             }
             finally
             {
@@ -158,10 +175,22 @@ namespace SoundMixerWidget
             }
         }
 
+        private void OnSessionsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        {
+            UpdateEmptySessionsState();
+        }
+
+        private void UpdateEmptySessionsState()
+        {
+            TxtEmptySessions.Visibility = _service.Sessions.Count == 0
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+        }
+
         private void SetDefaultPosition()
         {
-            Left = SystemParameters.WorkArea.Right - Width - 24;
-            Top = Math.Max(40, SystemParameters.WorkArea.Top + 60);
+            Left = SystemParameters.WorkArea.Right - Width - 16;
+            Top = Math.Max(40, SystemParameters.WorkArea.Bottom - 460);
         }
 
         private void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
@@ -181,8 +210,31 @@ namespace SoundMixerWidget
                 _ => ThemeHelper.IsSystemDarkTheme()
             };
 
-            ThemeHelper.ApplyFluentTheme(Application.Current.Resources, isDark);
+            var hwnd = new WindowInteropHelper(this).Handle;
+            bool backdropApplied = hwnd != IntPtr.Zero &&
+                                   NativeMethods.ApplyWindows11Backdrop(hwnd, isDark, _settings.BackdropMode);
+
+            ThemeHelper.ApplyFluentTheme(
+                Application.Current.Resources,
+                isDark,
+                useNativeBackdrop: backdropApplied,
+                surfaceOpacity: _settings.Opacity);
+
+            UpdateQuickPinVisual();
+            _trayManager?.UpdateTheme(isDark);
             _trayManager?.UpdateTrayIcon();
+        }
+
+        private void UpdateQuickPinVisual()
+        {
+            if (TxtQuickPinGlyph == null || BtnQuickPin == null) return;
+
+            bool pinned = _settings.AlwaysOnTop;
+            TxtQuickPinGlyph.Text = pinned ? "\uE840" : "\uE718"; // Pinned vs Pin
+            TxtQuickPinGlyph.Foreground = pinned
+                ? (System.Windows.Media.Brush)Application.Current.Resources["Win11Accent"]
+                : (System.Windows.Media.Brush)Application.Current.Resources["Win11TextSecondary"];
+            BtnQuickPin.ToolTip = pinned ? "Desafixar do topo" : "Sempre no topo";
         }
 
         private void ApplyWindowTaskbarStyle()
@@ -231,6 +283,7 @@ namespace SoundMixerWidget
             Show();
             WindowState = WindowState.Normal;
             Activate();
+            ApplyTheme(_settings.ThemeMode);
             ApplyWindowLayering();
             _service.SetUiExpanded(true);
             SyncSelectedDevice();
@@ -241,10 +294,17 @@ namespace SoundMixerWidget
             _isSettingsOpen = showSettings;
             MixerViewPanel.Visibility = showSettings ? Visibility.Collapsed : Visibility.Visible;
             SettingsViewPanel.Visibility = showSettings ? Visibility.Visible : Visibility.Collapsed;
-            TxtHeaderTitle.Text = showSettings ? "Configurações" : "Mixer de Volume";
-            TxtHeaderSubtitle.Text = showSettings ? "Preferências do SoundMixer Widget" : "Windows 11 Audio Control";
-            TxtSettingsBtnGlyph.Text = showSettings ? "\uE72B" : "\uE713";
-            BtnToggleSettings.ToolTip = showSettings ? "Voltar ao Mixer" : "Configurações";
+            BtnBack.Visibility = showSettings ? Visibility.Visible : Visibility.Collapsed;
+            BtnToggleSettings.Visibility = showSettings ? Visibility.Collapsed : Visibility.Visible;
+            TxtHeaderTitle.Text = showSettings ? "Configurações" : "Mixer de volume";
+
+            // Subtle WinUI 3 entrance fade animation
+            FrameworkElement activePanel = showSettings ? SettingsViewPanel : MixerViewPanel;
+            var fade = new DoubleAnimation(0.0, 1.0, TimeSpan.FromMilliseconds(140))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
+            activePanel.BeginAnimation(OpacityProperty, fade);
         }
 
         private void SyncSelectedDevice()
@@ -325,7 +385,26 @@ namespace SoundMixerWidget
 
         private void BtnWindowsSoundSettings_Click(object sender, RoutedEventArgs e)
         {
-            try { Process.Start(new ProcessStartInfo("ms-settings:apps-volume") { UseShellExecute = true }); } catch { }
+            try { Process.Start(new ProcessStartInfo("ms-settings:apps-volume") { UseShellExecute = true }); }
+            catch (Exception ex) { AppLogger.Log($"Open sound settings error: {ex.Message}"); }
+        }
+
+        private void BtnQuickPin_Click(object sender, RoutedEventArgs e)
+        {
+            _settings.AlwaysOnTop = !_settings.AlwaysOnTop;
+            if (_settings.AlwaysOnTop)
+            {
+                _settings.PinToDesktop = false;
+            }
+
+            _suppressUiEvents = true;
+            ChkAlwaysOnTop.IsChecked = _settings.AlwaysOnTop;
+            ChkPinToDesktop.IsChecked = _settings.PinToDesktop;
+            _suppressUiEvents = false;
+
+            _settings.Save();
+            ApplyWindowLayering();
+            UpdateQuickPinVisual();
         }
 
         // --- Mixer Interactions ---
@@ -414,6 +493,18 @@ namespace SoundMixerWidget
             ApplyTheme(_settings.ThemeMode);
         }
 
+        private void BackdropMode_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_suppressUiEvents) return;
+
+            if (RadioBackdropMica.IsChecked == true) _settings.BackdropMode = "Mica";
+            else if (RadioBackdropSolid.IsChecked == true) _settings.BackdropMode = "Solid";
+            else _settings.BackdropMode = "Acrylic";
+
+            _settings.Save();
+            ApplyTheme(_settings.ThemeMode);
+        }
+
         private void ChkAutoStart_Click(object sender, RoutedEventArgs e)
         {
             if (_suppressUiEvents) return;
@@ -457,16 +548,17 @@ namespace SoundMixerWidget
             _settings.Save();
 
             ApplyWindowLayering();
+            UpdateQuickPinVisual();
         }
 
         private void SliderOpacity_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
-            if (_suppressUiEvents || MainFrame == null || TxtOpacityValue == null) return;
+            if (_suppressUiEvents || TxtOpacityValue == null) return;
             int pct = (int)Math.Round(e.NewValue);
             _settings.Opacity = pct / 100.0;
-            MainFrame.Opacity = _settings.Opacity;
             TxtOpacityValue.Text = $"{pct}%";
             _settings.Save();
+            ApplyTheme(_settings.ThemeMode);
         }
 
         private void Window_LocationChanged(object? sender, EventArgs e)
@@ -491,6 +583,7 @@ namespace SoundMixerWidget
         {
             _isExplicitExit = true;
             SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+            _service.Sessions.CollectionChanged -= OnSessionsCollectionChanged;
             _trayManager?.Dispose();
             _service.Dispose();
             Application.Current.Shutdown();
