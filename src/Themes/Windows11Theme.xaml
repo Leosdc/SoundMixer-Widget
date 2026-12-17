@@ -2,40 +2,76 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- Default Windows 11 Dark Fluent Tokens (overwritten dynamically by ThemeHelper) -->
-    <SolidColorBrush x:Key="Win11SurfaceBg" Color="#202020"/>
-    <SolidColorBrush x:Key="Win11FlyoutBg" Color="#242424"/>
-    <SolidColorBrush x:Key="Win11HeaderBg" Color="#2C2C2C"/>
-    <SolidColorBrush x:Key="Win11CardBg" Color="#2B2B2B"/>
-    <SolidColorBrush x:Key="Win11CardHoverBg" Color="#353535"/>
-    <SolidColorBrush x:Key="Win11SurfaceBorder" Color="#404040"/>
-    <SolidColorBrush x:Key="Win11CardBorder" Color="#383838"/>
-    <SolidColorBrush x:Key="Win11Divider" Color="#18FFFFFF"/>
+    <SolidColorBrush x:Key="Win11SurfaceBg" Color="#60202020"/>
+    <SolidColorBrush x:Key="Win11FooterBg" Color="#40181818"/>
+    <SolidColorBrush x:Key="Win11CardBg" Color="#0EFFFFFF"/>
+    <SolidColorBrush x:Key="Win11CardHoverBg" Color="#16FFFFFF"/>
+    <SolidColorBrush x:Key="Win11SurfaceBorder" Color="#1AFFFFFF"/>
+    <SolidColorBrush x:Key="Win11CardBorder" Color="#12FFFFFF"/>
+    <SolidColorBrush x:Key="Win11Divider" Color="#15FFFFFF"/>
 
     <SolidColorBrush x:Key="Win11TextPrimary" Color="#FFFFFF"/>
-    <SolidColorBrush x:Key="Win11TextSecondary" Color="#CECECE"/>
-    <SolidColorBrush x:Key="Win11TextMuted" Color="#9A9A9A"/>
+    <SolidColorBrush x:Key="Win11TextSecondary" Color="#C8FFFFFF"/>
+    <SolidColorBrush x:Key="Win11TextMuted" Color="#8BFFFFFF"/>
 
     <SolidColorBrush x:Key="Win11ControlBg" Color="#10FFFFFF"/>
-    <SolidColorBrush x:Key="Win11ControlHover" Color="#1AFFFFFF"/>
-    <SolidColorBrush x:Key="Win11ControlPressed" Color="#0CFFFFFF"/>
+    <SolidColorBrush x:Key="Win11ControlHover" Color="#15FFFFFF"/>
+    <SolidColorBrush x:Key="Win11ControlPressed" Color="#08FFFFFF"/>
+    <SolidColorBrush x:Key="Win11SubtleHover" Color="#10FFFFFF"/>
+    <SolidColorBrush x:Key="Win11SubtlePressed" Color="#0BFFFFFF"/>
     <SolidColorBrush x:Key="Win11ControlBorder" Color="#18FFFFFF"/>
 
-    <SolidColorBrush x:Key="Win11SliderTrack" Color="#9A9A9A"/>
-    <SolidColorBrush x:Key="Win11SliderTrackBg" Color="#46FFFFFF"/>
+    <SolidColorBrush x:Key="Win11SliderTrack" Color="#8BFFFFFF"/>
+    <SolidColorBrush x:Key="Win11SliderTrackBg" Color="#73FFFFFF"/>
+    <SolidColorBrush x:Key="Win11SliderMutedTrack" Color="#5FFFFFFF"/>
     <SolidColorBrush x:Key="Win11SliderThumbOuter" Color="#454545"/>
-    <SolidColorBrush x:Key="Win11SliderThumbBorder" Color="#28FFFFFF"/>
-    <SolidColorBrush x:Key="Win11PeakBg" Color="#5A60CDFF"/>
+    <SolidColorBrush x:Key="Win11SliderThumbBorder" Color="#26FFFFFF"/>
+    <SolidColorBrush x:Key="Win11PeakBg" Color="#8260CDFF"/>
 
     <SolidColorBrush x:Key="Win11Accent" Color="#60CDFF"/>
-    <SolidColorBrush x:Key="Win11AccentHover" Color="#72D4FF"/>
+    <SolidColorBrush x:Key="Win11AccentHover" Color="#E660CDFF"/>
+    <SolidColorBrush x:Key="Win11AccentPressed" Color="#CC60CDFF"/>
     <SolidColorBrush x:Key="Win11AccentForeground" Color="#000000"/>
-    <SolidColorBrush x:Key="Win11AccentTint" Color="#2060CDFF"/>
+    <SolidColorBrush x:Key="Win11AccentTint" Color="#1E60CDFF"/>
     <SolidColorBrush x:Key="Win11ComboPopupBg" Color="#2C2C2C"/>
+    <SolidColorBrush x:Key="Win11TooltipBg" Color="#2C2C2C"/>
+    <SolidColorBrush x:Key="Win11ScrollThumb" Color="#8AFFFFFF"/>
 
-    <!-- Font Family for Windows 11 Native Icons -->
+    <!-- Official Windows 11 Fonts -->
     <FontFamily x:Key="FluentIconsFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+    <FontFamily x:Key="FluentDisplayFont">Segoe UI Variable Display, Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="FluentTextFont">Segoe UI Variable Text, Segoe UI, Arial</FontFamily>
 
-    <!-- Windows 11 Native Icon Button (Mute, Pin, Close, Settings) -->
+    <!-- Windows 11 Native ToolTip -->
+    <Style TargetType="ToolTip">
+        <Setter Property="Background" Value="{DynamicResource Win11TooltipBg}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Win11TextPrimary}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Win11SurfaceBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="FontFamily" Value="{StaticResource FluentTextFont}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Padding" Value="8,5"/>
+        <Setter Property="HasDropShadow" Value="False"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToolTip">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="4"
+                            Padding="{TemplateBinding Padding}"
+                            Margin="4">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#000000" BlurRadius="10" ShadowDepth="2" Opacity="0.32"/>
+                        </Border.Effect>
+                        <ContentPresenter/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Windows 11 Subtle Icon Button (Back, Settings, Minimize, Mute) -->
     <Style x:Key="Win11IconButton" TargetType="Button">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Foreground" Value="{DynamicResource Win11TextPrimary}"/>
@@ -49,15 +85,41 @@
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="Bd"
                             Background="{TemplateBinding Background}"
-                            CornerRadius="5">
+                            CornerRadius="4">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Win11ControlHover}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Win11SubtleHover}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Win11ControlPressed}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Win11SubtlePressed}"/>
+                            <Setter Property="Opacity" Value="0.78"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Windows 11 Native Close Button (Official #C42B1C Red Hover) -->
+    <Style x:Key="Win11CloseButton" TargetType="Button" BasedOn="{StaticResource Win11IconButton}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="4">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#C42B1C"/>
+                            <Setter Property="Foreground" Value="#FFFFFF"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#B22416"/>
+                            <Setter Property="Foreground" Value="#E6FFFFFF"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -70,8 +132,9 @@
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Foreground" Value="{DynamicResource Win11TextSecondary}"/>
         <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="Padding" Value="8,5"/>
-        <Setter Property="FontSize" Value="11.5"/>
+        <Setter Property="Padding" Value="8,6"/>
+        <Setter Property="FontFamily" Value="{StaticResource FluentTextFont}"/>
+        <Setter Property="FontSize" Value="12"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Focusable" Value="False"/>
         <Setter Property="Template">
@@ -85,11 +148,12 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Win11ControlHover}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Win11SubtleHover}"/>
                             <Setter Property="Foreground" Value="{DynamicResource Win11TextPrimary}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Win11ControlPressed}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Win11SubtlePressed}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Win11TextSecondary}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -97,37 +161,79 @@
         </Setter>
     </Style>
 
-    <!-- Windows 11 Native Volume Slider (Exact Quick Settings / Sound Mixer Style) -->
+    <!-- Windows 11 Native Volume Slider Thumb (Exact WinUI 3 Animated Inner Dot) -->
     <Style x:Key="Win11SliderThumb" TargetType="Thumb">
-        <Setter Property="Width" Value="18"/>
-        <Setter Property="Height" Value="18"/>
+        <Setter Property="Width" Value="20"/>
+        <Setter Property="Height" Value="20"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
-                    <Grid Width="18" Height="18" Background="Transparent">
+                    <Grid Width="20" Height="20" Background="Transparent">
                         <Ellipse x:Name="OuterCircle"
-                                 Width="18" Height="18"
+                                 Width="20" Height="20"
                                  Fill="{DynamicResource Win11SliderThumbOuter}"
                                  Stroke="{DynamicResource Win11SliderThumbBorder}"
                                  StrokeThickness="1">
                             <Ellipse.Effect>
-                                <DropShadowEffect Color="#000000" BlurRadius="4" ShadowDepth="1" Opacity="0.35"/>
+                                <DropShadowEffect Color="#000000" BlurRadius="4" ShadowDepth="1" Opacity="0.28"/>
                             </Ellipse.Effect>
                         </Ellipse>
                         <Ellipse x:Name="InnerDot"
                                  Width="10" Height="10"
-                                 Fill="{DynamicResource Win11Accent}"/>
+                                 Fill="{DynamicResource Win11Accent}"
+                                 RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform>
+                                <ScaleTransform x:Name="DotScale" ScaleX="1" ScaleY="1"/>
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="InnerDot" Property="Width" Value="12"/>
-                            <Setter TargetName="InnerDot" Property="Height" Value="12"/>
                             <Setter TargetName="InnerDot" Property="Fill" Value="{DynamicResource Win11AccentHover}"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="DotScale" Storyboard.TargetProperty="ScaleX" To="1.22" Duration="0:0:0.12">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="DotScale" Storyboard.TargetProperty="ScaleY" To="1.22" Duration="0:0:0.12">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="DotScale" Storyboard.TargetProperty="ScaleX" To="1.0" Duration="0:0:0.12">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                        <DoubleAnimation Storyboard.TargetName="DotScale" Storyboard.TargetProperty="ScaleY" To="1.0" Duration="0:0:0.12">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsDragging" Value="True">
-                            <Setter TargetName="InnerDot" Property="Width" Value="8"/>
-                            <Setter TargetName="InnerDot" Property="Height" Value="8"/>
+                            <Setter TargetName="InnerDot" Property="Fill" Value="{DynamicResource Win11AccentPressed}"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="DotScale" Storyboard.TargetProperty="ScaleX" To="0.82" Duration="0:0:0.08"/>
+                                        <DoubleAnimation Storyboard.TargetName="DotScale" Storyboard.TargetProperty="ScaleY" To="0.82" Duration="0:0:0.08"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="DotScale" Storyboard.TargetProperty="ScaleX" To="1.0" Duration="0:0:0.12"/>
+                                        <DoubleAnimation Storyboard.TargetName="DotScale" Storyboard.TargetProperty="ScaleY" To="1.0" Duration="0:0:0.12"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -135,6 +241,7 @@
         </Setter>
     </Style>
 
+    <!-- Windows 11 Native Volume Slider (Exact Quick Settings / WinUI 3 Style) -->
     <Style x:Key="Win11VolumeSlider" TargetType="Slider">
         <Setter Property="Minimum" Value="0"/>
         <Setter Property="Maximum" Value="100"/>
@@ -148,6 +255,11 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Slider">
                     <Grid VerticalAlignment="Center" Background="Transparent" Height="24">
+                        <Border Height="4"
+                                CornerRadius="2"
+                                Background="{DynamicResource Win11SliderTrackBg}"
+                                VerticalAlignment="Center"
+                                Margin="2,0"/>
                         <Track x:Name="PART_Track" VerticalAlignment="Center">
                             <Track.DecreaseRepeatButton>
                                 <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
@@ -156,7 +268,8 @@
                                             <Border Height="4"
                                                     CornerRadius="2,0,0,2"
                                                     Background="{DynamicResource Win11Accent}"
-                                                    VerticalAlignment="Center"/>
+                                                    VerticalAlignment="Center"
+                                                    Margin="2,0,0,0"/>
                                         </ControlTemplate>
                                     </RepeatButton.Template>
                                 </RepeatButton>
@@ -165,10 +278,7 @@
                                 <RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
                                     <RepeatButton.Template>
                                         <ControlTemplate TargetType="RepeatButton">
-                                            <Border Height="4"
-                                                    CornerRadius="0,2,2,0"
-                                                    Background="{DynamicResource Win11SliderTrackBg}"
-                                                    VerticalAlignment="Center"/>
+                                            <Border Height="20" Background="Transparent"/>
                                         </ControlTemplate>
                                     </RepeatButton.Template>
                                 </RepeatButton>
@@ -183,11 +293,37 @@
         </Setter>
     </Style>
 
-    <!-- Windows 11 Native Toggle Switch -->
+    <!-- Windows 11 Peak Level Bar (Subtle Rounded Activity Indicator) -->
+    <Style x:Key="Win11PeakMeter" TargetType="ProgressBar">
+        <Setter Property="Height" Value="2"/>
+        <Setter Property="Minimum" Value="0"/>
+        <Setter Property="Maximum" Value="1"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Foreground" Value="{DynamicResource Win11PeakBg}"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Grid x:Name="TemplateRoot" SnapsToDevicePixels="True">
+                        <Border x:Name="PART_Track"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="1"/>
+                        <Decorator x:Name="PART_Indicator" HorizontalAlignment="Left">
+                            <Border Background="{TemplateBinding Foreground}"
+                                    CornerRadius="1"/>
+                        </Decorator>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Windows 11 Native Animated Toggle Switch (WinUI 3 Spec: 40x20, 12px Knob) -->
     <Style x:Key="Win11ToggleSwitch" TargetType="CheckBox">
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Foreground" Value="{DynamicResource Win11TextPrimary}"/>
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontFamily" Value="{StaticResource FluentTextFont}"/>
+        <Setter Property="FontSize" Value="12.5"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -206,25 +342,67 @@
                                 CornerRadius="10"
                                 Background="Transparent"
                                 BorderBrush="{DynamicResource Win11SliderTrack}"
-                                BorderThickness="1.2"
+                                BorderThickness="1"
                                 VerticalAlignment="Center">
-                            <Ellipse x:Name="SwitchKnob"
-                                     Width="12" Height="12"
-                                     Fill="{DynamicResource Win11TextSecondary}"
-                                     HorizontalAlignment="Left"
-                                     Margin="3,0,3,0"/>
+                            <Grid>
+                                <Ellipse x:Name="SwitchKnob"
+                                         Width="12" Height="12"
+                                         Fill="{DynamicResource Win11TextSecondary}"
+                                         HorizontalAlignment="Left"
+                                         VerticalAlignment="Center"
+                                         Margin="3,0,0,0"
+                                         RenderTransformOrigin="0.5,0.5">
+                                    <Ellipse.RenderTransform>
+                                        <TransformGroup>
+                                            <ScaleTransform x:Name="KnobScale" ScaleX="1" ScaleY="1"/>
+                                            <TranslateTransform x:Name="KnobTranslate" X="0"/>
+                                        </TransformGroup>
+                                    </Ellipse.RenderTransform>
+                                </Ellipse>
+                            </Grid>
                         </Border>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="SwitchTrack" Property="Background" Value="{DynamicResource Win11Accent}"/>
                             <Setter TargetName="SwitchTrack" Property="BorderBrush" Value="{DynamicResource Win11Accent}"/>
-                            <Setter TargetName="SwitchKnob" Property="HorizontalAlignment" Value="Right"/>
                             <Setter TargetName="SwitchKnob" Property="Fill" Value="{DynamicResource Win11AccentForeground}"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="KnobTranslate" Storyboard.TargetProperty="X" To="20" Duration="0:0:0.15">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="KnobTranslate" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.15">
+                                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="SwitchKnob" Property="Width" Value="13"/>
-                            <Setter TargetName="SwitchKnob" Property="Height" Value="13"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="KnobScale" Storyboard.TargetProperty="ScaleX" To="1.15" Duration="0:0:0.1"/>
+                                        <DoubleAnimation Storyboard.TargetName="KnobScale" Storyboard.TargetProperty="ScaleY" To="1.15" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="KnobScale" Storyboard.TargetProperty="ScaleX" To="1.0" Duration="0:0:0.1"/>
+                                        <DoubleAnimation Storyboard.TargetName="KnobScale" Storyboard.TargetProperty="ScaleY" To="1.0" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -234,12 +412,13 @@
 
     <!-- Windows 11 Segmented Radio Pill -->
     <Style x:Key="Win11SegmentRadio" TargetType="RadioButton">
-        <Setter Property="Foreground" Value="{DynamicResource Win11TextSecondary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Win11TextPrimary}"/>
         <Setter Property="Background" Value="{DynamicResource Win11ControlBg}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Win11ControlBorder}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Padding" Value="10,6"/>
-        <Setter Property="FontSize" Value="11.5"/>
+        <Setter Property="Padding" Value="8,6"/>
+        <Setter Property="FontFamily" Value="{StaticResource FluentTextFont}"/>
+        <Setter Property="FontSize" Value="12"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -248,7 +427,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="5"
+                            CornerRadius="4"
                             Padding="{TemplateBinding Padding}">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
@@ -265,7 +444,13 @@
                                 <Condition Property="IsMouseOver" Value="True"/>
                             </MultiTrigger.Conditions>
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Win11ControlHover}"/>
-                            <Setter Property="Foreground" Value="{DynamicResource Win11TextPrimary}"/>
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="IsChecked" Value="False"/>
+                                <Condition Property="IsPressed" Value="True"/>
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Win11ControlPressed}"/>
                         </MultiTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -273,38 +458,39 @@
         </Setter>
     </Style>
 
-    <!-- Windows 11 Native ComboBox (Output Device Selector) -->
+    <!-- Windows 11 Native ComboBox (WinUI 3 Output Device Selector) -->
     <Style x:Key="Win11ComboBoxItem" TargetType="ComboBoxItem">
         <Setter Property="Foreground" Value="{DynamicResource Win11TextPrimary}"/>
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Padding" Value="10,7"/>
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Padding" Value="10,8"/>
+        <Setter Property="FontFamily" Value="{StaticResource FluentTextFont}"/>
+        <Setter Property="FontSize" Value="12.5"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ComboBoxItem">
                     <Border x:Name="Bd"
                             Background="{TemplateBinding Background}"
-                            CornerRadius="5"
-                            Margin="3,1.5"
+                            CornerRadius="4"
+                            Margin="4,2"
                             Padding="{TemplateBinding Padding}">
                         <Grid>
                             <Border x:Name="ActiveIndicator"
-                                    Width="3" Height="14"
+                                    Width="3" Height="16"
                                     CornerRadius="1.5"
                                     Background="{DynamicResource Win11Accent}"
                                     HorizontalAlignment="Left"
-                                    Margin="-6,0,0,0"
+                                    Margin="-8,0,0,0"
                                     Visibility="Collapsed"/>
                             <ContentPresenter VerticalAlignment="Center"/>
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Win11ControlHover}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Win11SubtleHover}"/>
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Win11ControlHover}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Win11SubtleHover}"/>
                             <Setter TargetName="ActiveIndicator" Property="Visibility" Value="Visible"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -318,8 +504,9 @@
         <Setter Property="Background" Value="{DynamicResource Win11ControlBg}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Win11ControlBorder}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="FontSize" Value="12"/>
-        <Setter Property="Height" Value="32"/>
+        <Setter Property="FontFamily" Value="{StaticResource FluentTextFont}"/>
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="Height" Value="34"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="ItemContainerStyle" Value="{StaticResource Win11ComboBoxItem}"/>
         <Setter Property="Template">
@@ -336,8 +523,8 @@
                                             Background="{DynamicResource Win11ControlBg}"
                                             BorderBrush="{DynamicResource Win11ControlBorder}"
                                             BorderThickness="1"
-                                            CornerRadius="5"
-                                            Padding="10,0,8,0">
+                                            CornerRadius="4"
+                                            Padding="10,0,10,0">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*"/>
@@ -355,6 +542,9 @@
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
                                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Win11ControlHover}"/>
+                                        </Trigger>
+                                        <Trigger Property="IsPressed" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Win11ControlPressed}"/>
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -376,16 +566,16 @@
                                AllowsTransparency="True"
                                Focusable="False"
                                PopupAnimation="Fade">
-                            <Border Margin="0,4,0,8"
+                            <Border Margin="4,2,4,8"
                                     MinWidth="{TemplateBinding ActualWidth}"
-                                    MaxHeight="220"
+                                    MaxHeight="240"
                                     CornerRadius="8"
                                     Background="{DynamicResource Win11ComboPopupBg}"
                                     BorderBrush="{DynamicResource Win11SurfaceBorder}"
                                     BorderThickness="1"
-                                    Padding="2,4">
+                                    Padding="0,4">
                                 <Border.Effect>
-                                    <DropShadowEffect Color="#000000" BlurRadius="14" ShadowDepth="4" Opacity="0.45"/>
+                                    <DropShadowEffect Color="#000000" BlurRadius="16" ShadowDepth="4" Opacity="0.40"/>
                                 </Border.Effect>
                                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                                     <StackPanel IsItemsHost="True"/>
@@ -398,22 +588,33 @@
         </Setter>
     </Style>
 
-    <!-- Ultra-thin Windows 11 Fluent ScrollBar -->
+    <!-- Windows 11 Auto-Expanding Fluent ScrollBar -->
     <Style TargetType="ScrollBar">
-        <Setter Property="Width" Value="6"/>
+        <Setter Property="Width" Value="10"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ScrollBar">
-                    <Grid Background="Transparent">
+                    <Grid x:Name="Root" Background="Transparent" Width="10">
                         <Track x:Name="PART_Track" IsDirectionReversed="True">
                             <Track.Thumb>
                                 <Thumb>
                                     <Thumb.Template>
                                         <ControlTemplate TargetType="Thumb">
-                                            <Border Background="{DynamicResource Win11SliderTrackBg}"
-                                                    CornerRadius="3"
-                                                    Margin="1,2"/>
+                                            <Border x:Name="ThumbBar"
+                                                    Width="2"
+                                                    HorizontalAlignment="Right"
+                                                    Margin="0,2,2,2"
+                                                    Background="{DynamicResource Win11ScrollThumb}"
+                                                    CornerRadius="1"
+                                                    Opacity="0.65"/>
+                                            <ControlTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ScrollBar}}" Value="True">
+                                                    <Setter TargetName="ThumbBar" Property="Width" Value="6"/>
+                                                    <Setter TargetName="ThumbBar" Property="CornerRadius" Value="3"/>
+                                                    <Setter TargetName="ThumbBar" Property="Opacity" Value="0.95"/>
+                                                </DataTrigger>
+                                            </ControlTemplate.Triggers>
                                         </ControlTemplate>
                                     </Thumb.Template>
                                 </Thumb>
@@ -423,6 +624,29 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <!-- Hoverable App Row Container (Native Win11 Volume Mixer clean row) -->
+    <Style x:Key="Win11AppRowBorder" TargetType="Border">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="6,6,8,6"/>
+        <Setter Property="Margin" Value="0,0,0,2"/>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Win11SubtleHover}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Windows 11 Settings Card -->
+    <Style x:Key="Win11SettingsCard" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Win11CardBg}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Win11CardBorder}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="14,12"/>
+        <Setter Property="Margin" Value="0,0,0,6"/>
     </Style>
 
 </ResourceDictionary>
